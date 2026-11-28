@@ -11,7 +11,7 @@ Landing page para vender **energia solar residencial** da Ravena Solar.
 - `DESIGN.md`: todas as decisões de design e de conteúdo (dobras, textos permitidos, formulário, cores, tipografia, animação, layout, acessibilidade e verificação). **Ler inteiro antes de qualquer trabalho no site.**
 - `BRAINSTORM.md`: ideias que **não** foram escolhidas. Não usar nada dele sem pedido.
 - `SPEC.md`: resumo para pessoas. Não é instrução; em conflito, vale o `DESIGN.md`.
-- `DADOS.md` e `supabase/`: tabelas `pessoas` e `simulacoes` do Supabase (plano em `DADOS.md`; migration em `supabase/migrations/`; descrição das colunas em `supabase/TABELAS.md`). Ainda **sem ligação com o site**.
+- `DADOS.md` e `supabase/`: tabelas `pessoas` e `simulacoes` do Supabase (plano em `DADOS.md`; migration em `supabase/migrations/`; descrição das colunas em `supabase/TABELAS.md`). O site só lê o total de simulações (contador do rodapé, `/api/simulacoes`); o formulário ainda não grava nelas.
 - `VERIFICACAO.md` e `verificacao/`: evidências de verificação (a criar; ver `DESIGN.md`, seção 11).
 - `public/assets/logo.svg` e `public/assets/logo.png`: logo da marca. `public/assets/fonts/`: fontes locais.
 
@@ -59,7 +59,7 @@ Em 2/11/2026 o usuário mandou tirar todos os placeholders da página: contatos,
 
 ## Técnica e publicação
 
-- **Stack:** projeto Next (desde 8/11/2026, a pedido do usuário). A página continua em HTML, CSS e JavaScript puros, sem React e sem biblioteca na página; o Next só serve os arquivos e roda as rotas `/api/registro` e `/api/cep`.
+- **Stack:** projeto Next (desde 8/11/2026, a pedido do usuário). A página continua em HTML, CSS e JavaScript puros, sem React e sem biblioteca na página; o Next só serve os arquivos e roda as rotas `/api/registro`, `/api/cep` e `/api/simulacoes`.
 - **Estrutura:** `public/index.html`, `public/css/`, `public/js/` e `public/assets/` (logo, fontes e imagens); o endereço `/` mostra `public/index.html` (reescrita em `next.config.mjs`). `vercel.json` fixa o framework como Next. Nada carregado de fora da pasta: a página só fala com o próprio site.
 - **Rodar local:** `npm install` e depois `npx next build && npx next start` (ou `npx next dev`).
 - **Registro de acessos:** `public/js/registro.js` → rota do Next em `app/api/registro/route.js` (endereço `/api/registro`) → planilha do Google (`planilha/registro.gs`). Registra IP, horário, localização, até onde a pessoa foi e se usou a simulação, por pessoa, sem guardar o que ela digita. Detalhes no `DESIGN.md`, seção 13.
@@ -71,7 +71,8 @@ Em 2/11/2026 o usuário mandou tirar todos os placeholders da página: contatos,
   - **Pull request: só abrir com autorização expressa do usuário**, dada no chat, para aquela alteração. Terminado o trabalho na branch, commitar, enviar a branch ao repositório se for útil e **perguntar** se o usuário quer o pull request. Sem um "sim" claro, não abrir, e não juntar nada à `main` por outro caminho (merge local, push na `main`, `gh pr merge`).
   - A autorização vale só para o pull request pedido; não se estende às próximas alterações.
 - **Verificação de CEP:** o "Meu CEP é atendido?" do hero pede `/api/cep` (`app/api/cep/route.js`), que consulta o ViaCEP pelo servidor e devolve a resposta como veio. O aparelho do visitante nunca fala direto com o ViaCEP. Detalhes no `DESIGN.md`, seção 4.
-- **Envio do formulário:** placeholder. O formulário valida os campos e mostra a confirmação, mas não envia nada até o cliente definir para onde vão os pedidos. Deixar isso comentado no código e registrado no `VERIFICACAO.md`. As tabelas `pessoas` e `simulacoes` já têm migration (`supabase/`, ver `DADOS.md`), mas o site não fala com elas: ligar é trabalho futuro.
+- **Contador do rodapé:** "Quantidade de simulações feitas: N". A página pede `/api/simulacoes` (`app/api/simulacoes/route.js`), que conta as linhas de `simulacoes` no Supabase com `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (variáveis do Vercel). Sem número, a linha não aparece. Detalhes no `DESIGN.md`, seção 14.
+- **Envio do formulário:** placeholder. O formulário valida os campos e mostra a confirmação, mas não envia nada até o cliente definir para onde vão os pedidos. Deixar isso comentado no código e registrado no `VERIFICACAO.md`. As tabelas `pessoas` e `simulacoes` já têm migration (`supabase/`, ver `DADOS.md`), mas o formulário não grava nelas: ligar é trabalho futuro. O site só lê o total de linhas de `simulacoes` para o contador do rodapé.
 
 ## Ordem de trabalho
 

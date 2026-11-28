@@ -797,4 +797,22 @@
         });
     });
   }
+
+  // ---------- Contador de simulações (rodapé) ----------
+  // A página pede o total a /api/simulacoes (app/api/simulacoes/route.js), que conta as
+  // linhas da tabela simulacoes no Supabase. A linha só aparece quando o número chega:
+  // sem resposta, fica escondida. Decisões em DESIGN.md, seção 14.
+  var contador = document.getElementById('contador-simulacoes');
+  var totalSimulacoes = document.getElementById('total-simulacoes');
+  if (contador && totalSimulacoes && window.fetch) {
+    fetch('/api/simulacoes', { headers: { Accept: 'application/json' } })
+      .then(function (resposta) { return resposta.ok ? resposta.json() : null; })
+      .then(function (dados) {
+        var total = dados && dados.total;
+        if (typeof total !== 'number' || total < 0 || Math.floor(total) !== total) return;
+        totalSimulacoes.textContent = total.toLocaleString('pt-BR');
+        contador.hidden = false;
+      })
+      .catch(function () {});
+  }
 })();

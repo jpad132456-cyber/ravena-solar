@@ -2,7 +2,7 @@
 
 Migration: [`migrations/20261113120000_cria_pessoas_e_simulacoes.sql`](migrations/20261113120000_cria_pessoas_e_simulacoes.sql). Plano e decisões: [`../DADOS.md`](../DADOS.md).
 
-**Estado:** as tabelas existem só para guardar os pedidos. **O site ainda não está ligado a elas** (o formulário continua como placeholder, `DESIGN.md`, seção 4).
+**Estado:** as tabelas existem só para guardar os pedidos. **O formulário ainda não grava nelas** (continua como placeholder, `DESIGN.md`, seção 4). O site só **lê o total** de linhas de `simulacoes`, pelo servidor (`/api/simulacoes`), para o contador do rodapé (`DESIGN.md`, seção 14).
 
 ```
 pessoas (1) ───────< simulacoes (N)
