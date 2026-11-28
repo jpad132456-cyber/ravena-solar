@@ -2,6 +2,7 @@
 
 > Status (13/11/2026): **migration e `supabase/TABELAS.md` escritos. Ainda não aplicados no Supabase e ainda não testados num Postgres** (ver seção 6).
 > Escopo (decisão do usuário, 13/11/2026): só as tabelas passam a existir no Supabase. **Nenhuma ligação com o site**: o formulário continua como placeholder (`DESIGN.md`, seção 4) e a rota `/api/registro` não muda.
+> Leitura (decisão do usuário, 28/11/2026): o site passa a **ler só o total** de linhas de `simulacoes`, pela rota `app/api/simulacoes/route.js`, para o contador do rodapé (`DESIGN.md`, seção 14). A rota usa a chave de servidor (`SUPABASE_SERVICE_ROLE_KEY`) e o endereço do projeto (`SUPABASE_URL`), variáveis do Vercel. O formulário continua sem gravar.
 
 ## 1. O que o usuário pediu
 

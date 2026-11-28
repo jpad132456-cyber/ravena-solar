@@ -266,3 +266,28 @@ A resposta crua aberta ganhou altura máxima de 240 px com rolagem (a página de
 
 Migration `supabase/migrations/20261113120000_cria_pessoas_e_simulacoes.sql` e descrição em `supabase/TABELAS.md` (plano em `DADOS.md`). **Escritas, mas ainda não aplicadas no Supabase nem testadas num Postgres** (não há Postgres nesta máquina; o Docker está desligado). O site não foi alterado e não fala com as tabelas. A conferência no Supabase usa as consultas do `supabase/TABELAS.md`; o resultado entra aqui quando for feita.
 
+
+## 15. Contador de simulações no rodapé (28/11/2026)
+
+Linha "Quantidade de simulações feitas: N" no fim da página (`DESIGN.md`, seção 14). A página pede `GET /api/simulacoes` (`app/api/simulacoes/route.js`), que pergunta ao Supabase só a contagem de `simulacoes` (pedido `HEAD` com `Prefer: count=exact`) usando `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+
+Testado primeiro com um Supabase falso (servidor local que responde como a API REST do Supabase), para os casos de erro, e depois contra o **Supabase de verdade** (projeto `ozlurevgqgqujsqnzppe`), com as variáveis no `.env.local`.
+
+**Supabase de verdade (28/11/2026):** a rota respondeu 200 `{"total":4}`, e a contagem direta na API do Supabase deu o mesmo (`Content-Range: 0-3/4` em `simulacoes`; 3 linhas em `pessoas`). A página mostra "Quantidade de simulações feitas: 4" a 375 e a 1440 px. As variáveis `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` estão no Vercel em Production e Preview; o site no ar só passa a mostrar o número depois da próxima publicação.
+
+| Caso | Resultado |
+|---|---|
+| Falso: Supabase com 3 linhas | Rota 200 `{"total":3}`; linha visível, "Quantidade de simulações feitas: 3" |
+| 0 linhas (`Content-Range: */0`) | Rota 200 `{"total":0}` |
+| 1234 linhas | Rota 200 `{"total":1234}`; a página mostra "1.234" |
+| Supabase responde 500 | Rota 502; linha escondida |
+| Supabase sem responder | Rota 502 em 8 s; linha escondida |
+| Sem as variáveis (build de produção, `next start`) | Rota 503; linha escondida |
+| Cabeçalhos enviados ao Supabase | `apikey` com a chave; `Authorization` só quando a chave é a antiga (JWT); nada vai para a página |
+| Cache | `public, max-age=0, s-maxage=300`: o Vercel guarda 5 minutos e o navegador não guarda |
+
+Problema encontrado e corrigido: com `public, s-maxage=300` sem `max-age=0`, o navegador reaproveitou um total antigo depois de o Supabase passar a dar erro. Com `max-age=0`, a linha some como esperado.
+
+Visual: texto pequeno (15 px), azul-marinho a 70% (`rgba(18, 58, 85, .7)`, ~4,8:1 sobre branco), centralizado, abaixo do carimbo, última coisa da página. Prints com o Supabase de verdade: `verificacao/contador-simulacoes-1440.jpg` e `verificacao/contador-simulacoes-375.jpg`. No celular, a barra fixa não cobre a linha (a linha termina a 692 px e a barra começa a 747 px, numa tela de 812 px). Sem rolagem lateral. `next build` passou, com a rota `/api/simulacoes` listada.
+
+Enquanto o formulário não gravar no Supabase, o número fica parado (aceito pelo usuário).
