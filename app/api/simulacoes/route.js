@@ -26,9 +26,15 @@ function semTotal(status, motivo) {
 }
 
 export async function GET() {
-  const base = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  // trim: um espaço ou quebra de linha colado junto no Vercel quebraria o pedido.
+  const base = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const chave = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   if (!base || !chave) return semTotal(503, 'falta SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY');
+  // Os motivos abaixo vão para o log sem os valores (a chave nunca é registrada).
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(base)) {
+    return semTotal(503, 'SUPABASE_URL fora do formato https://<ref>.supabase.co (' + base.length + ' caracteres)');
+  }
+  if (/[^\x21-\x7e]/.test(chave)) return semTotal(503, 'SUPABASE_SERVICE_ROLE_KEY com caractere inválido (espaço, acento ou quebra de linha no meio)');
 
   // A chave antiga é um JWT e vai também no Authorization; a nova vai só no apikey.
   const cabecalhos = { apikey: chave, Prefer: 'count=exact' };
